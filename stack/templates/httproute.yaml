@@ -1,5 +1,5 @@
 {{- $global := . -}}
-{{ range $serviceName, $serviceValues := .Values.services }}
+{{ range $serviceName, $serviceValues := fromYaml (include "stack.networkEndpoints" $global) }}
   {{- $globalValuesDict := $global.Values.global | toYaml -}}
   {{- $values := fromYaml $globalValuesDict -}}
   {{- $values = set $values "name" $serviceName -}}
@@ -108,6 +108,12 @@ spec:
         - path:
             type: {{ include "gateway.pathMatchType" .pathType }}
             value: {{ .path }}
+          {{- with .method }}
+          method: {{ . | quote }}
+          {{- end }}
+      {{- with .ruleName }}
+      name: {{ . | quote }}
+      {{- end }}
       backendRefs:
         {{- include "service.backend.refs" $service | nindent 8 }}
           {{- if .weight }}
@@ -183,6 +189,12 @@ spec:
         - path:
             type: {{ include "gateway.pathMatchType" .pathType }}
             value: {{ .path }}
+          {{- with .method }}
+          method: {{ . | quote }}
+          {{- end }}
+      {{- with .ruleName }}
+      name: {{ . | quote }}
+      {{- end }}
       backendRefs:
         {{- include "service.backend.refs" $service | nindent 8 }}
           {{- if .weight }}
